@@ -78,15 +78,18 @@ Since a clause is a one-sided $\ge$ constraint, only a single lower-side slack v
 \end{IEEEeqnarray}
 %
 together with the penalty $w \cdot y^{-}$ added to the objective function.
-Because the unrelaxed left-hand side falls below the right-hand side by exactly one when the clause is falsified, $y^{-}$ acts as the indicator of clause falsification, and the total objective penalty equals the sum of weights of unsatisfied soft clauses.
+When the clause is falsified, the unrelaxed left-hand side falls below the right-hand side by exactly one, which forces $y^{-} = 1$; conversely the objective pressure drives $y^{-}$ towards $0$ whenever the clause is satisfied.
+At an optimal assignment $y^{-}$ therefore coincides with the clause-falsification indicator and the objective equals the sum of weights of unsatisfied soft clauses.
+For an intermediate feasible assignment, however, $y^{-}$ is free to remain $1$ even when the clause is already satisfied, so the objective is only an upper bound on the true cost.
 
 Soft-clause weights are read from the WCNF file as 64-bit unsigned integers and converted to double-precision floating-point coefficients in the objective penalty.
 Weight sums up to $2^{53}$ are represented exactly; beyond that, rounding may occur in the double-typed objective.
-To avoid mis-reporting, the value printed on the \texttt{o}-line is therefore recomputed in 64-bit unsigned integer arithmetic from the original WCNF weights and the $y^{-}$ indicators of the incumbent assignment.
+For both reasons, the value printed on the \texttt{o}-line is not taken from the objective or from the $y^{-}$ variables.
+Instead it is recomputed in 64-bit unsigned integer arithmetic by evaluating each soft clause directly against the incumbent variable assignment and summing the weights of the unsatisfied clauses, so that every \texttt{o}-line equals the true cost of the assignment printed on the accompanying \texttt{v}-line.
 
 \subsection{Anytime behavior}
 The MaxSAT Evaluation anytime tracks score solvers based on the quality of every reported intermediate solution \cite{mse26}.
-The wrapper subscribes to the per-iteration callback of PRINTEMPS' Tabu Search loop and emits a fresh \texttt{o}/\texttt{v} pair whenever the current feasible incumbent strictly improves over the previously reported one.
+The wrapper subscribes to the per-iteration callback of PRINTEMPS' Tabu Search loop and emits a fresh \texttt{o}/\texttt{v} pair whenever the true cost of the current feasible incumbent strictly improves over the previously reported one.
 The tracks also mandate single-threaded execution; PRINTEMPS is therefore configured to use a single OpenMP thread.
 
 \section{Provenance}
